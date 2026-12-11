@@ -1,0 +1,814 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Ahmed Atia — Instagram Gallery</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet" />
+    <style>
+      button, [role="button"], a { min-height: 2rem; }
+      body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+      :root {
+        --bg: #ffffff; --surface: #fafafa; --ink: #14161a; --muted: #6b7280;
+        --line: #e5e7eb; --accent: #d62976; --accent-2: #962fbf; --accent-3: #feda75;
+        --card: #ffffff; --chip: #f3f4f6; color-scheme: light dark;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root { --bg: #0c0d10; --surface: #131418; --ink: #f3f4f6; --muted: #9ca3af;
+          --line: #26272c; --card: #131418; --chip: #1d1e24; }
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body { margin: 0; background: var(--bg); color: var(--ink);
+        font-family: "IBM Plex Sans Arabic", "Segoe UI", Tahoma, sans-serif; line-height: 1.6; }
+      h1, h2, h3, .stat-num, .username { font-family: "Cairo", "IBM Plex Sans Arabic", sans-serif; }
+      a { color: inherit; }
+      .wrap { max-width: 935px; margin: 0 auto; padding: 0 16px 48px; }
+      .profile { padding: 32px 0 8px; }
+      .profile-top { display: flex; gap: 28px; align-items: center; }
+      .avatar-ring { flex: 0 0 auto; width: 96px; height: 96px; border-radius: 50%; padding: 3px;
+        background: conic-gradient(from 210deg, var(--accent-3), var(--accent), var(--accent-2), var(--accent-3)); }
+      .avatar { width: 100%; height: 100%; border-radius: 50%; background: var(--bg);
+        display: flex; align-items: center; justify-content: center; border: 3px solid var(--bg); overflow: hidden; }
+      .avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+      .profile-main { flex: 1 1 auto; min-width: 0; }
+      .username { font-size: 1.25rem; font-weight: 700; margin: 0; direction: ltr; text-align: right; }
+      .fullname { margin: 2px 0 0; font-weight: 600; }
+      .stats { display: flex; gap: 32px; margin: 14px 0 0; padding: 0; list-style: none; flex-wrap: wrap; }
+      .stats li { text-align: center; }
+      .stat-num { display: block; font-weight: 800; font-size: 1.05rem; direction: ltr; }
+      .stat-label { color: var(--muted); font-size: .85rem; }
+      .bio { margin: 16px 0 0; max-width: 560px; white-space: pre-line; }
+      .bio-link { display: inline-flex; align-items: center; gap: 6px; margin-top: 8px; font-weight: 600;
+        color: #2563eb; text-decoration: none; padding: 4px 0; }
+      @media (prefers-color-scheme: dark) { .bio-link { color: #7db4ff; } }
+      .bio-link:hover { text-decoration: underline; }
+      .follow-btn { display: inline-flex; align-items: center; justify-content: center; margin-top: 14px;
+        padding: 8px 22px; border-radius: 10px; background: #0095f6; color: #fff; font-weight: 700;
+        text-decoration: none; font-family: "Cairo", sans-serif; font-size: .95rem; min-height: 40px; }
+      .follow-btn:hover { background: #1877f2; }
+      .section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
+        border-top: 1px solid var(--line); margin-top: 34px; padding-top: 18px; }
+      .section-head h2 { margin: 0; font-size: 1.15rem; font-weight: 800; }
+      .section-head p { margin: 0; color: var(--muted); font-size: .85rem; }
+      .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 18px; }
+      @media (max-width: 560px) { .grid { grid-template-columns: repeat(2, 1fr); gap: 10px; } }
+      .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; overflow: hidden;
+        display: flex; flex-direction: column; text-align: right; font: inherit; color: inherit;
+        padding: 0; cursor: pointer; width: 100%; }
+      .card:focus-visible { outline: 3px solid #0095f6; outline-offset: 2px; }
+      .card-img { position: relative; aspect-ratio: 1 / 1; background: var(--surface); }
+      .card-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+      .card-img .nocover { width: 100%; height: 100%; display: flex; flex-direction: column;
+        align-items: center; justify-content: center; gap: 8px; padding: 12px;
+        background: linear-gradient(160deg, #2b2f36, #101216); color: #fff; text-align: center; }
+      .card-img .nocover .nc-kind { font-family: "Cairo", sans-serif; font-weight: 800; font-size: 1.25rem; }
+      .card-img .nocover .nc-note { font-size: .78rem; color: #d4d4d8; line-height: 1.5; }
+      .badge { position: absolute; top: 8px; inset-inline-start: 8px; background: rgba(0,0,0,.72);
+        color: #fff; font-size: .72rem; font-weight: 600; padding: 3px 9px; border-radius: 999px; }
+      .card-body { padding: 10px 12px 12px; }
+      .card-title { margin: 0; font-weight: 600; font-size: .92rem; line-height: 1.55; }
+      .card-meta { margin: 5px 0 0; color: var(--muted); font-size: .78rem; display: flex; gap: 10px; flex-wrap: wrap; }
+      .card-count { margin: 5px 0 0; color: var(--ink); font-size: .78rem; font-weight: 600; }
+      footer { margin-top: 40px; border-top: 1px solid var(--line); padding-top: 16px; color: var(--muted); font-size: .82rem; text-align: center; }
+      footer a { color: var(--muted); }
+      .viewer { position: fixed; inset: 0; z-index: 50; display: none; background: rgba(0,0,0,.92); color: #fff; overflow-y: auto; }
+      .viewer.open { display: block; }
+      .viewer-inner { max-width: 720px; margin: 0 auto; width: 100%; display: flex; flex-direction: column; min-height: 100%; }
+      .viewer-top { display: flex; align-items: center; justify-content: space-between; gap: 12px;
+        padding: 10px 14px; padding-top: max(10px, env(safe-area-inset-top, 0px));
+        position: sticky; top: 0; background: rgba(0,0,0,.92); z-index: 2; }
+      .viewer-top .v-user { font-weight: 700; direction: ltr; }
+      .viewer-count { font-weight: 700; font-size: .9rem; background: rgba(255,255,255,.14);
+        border-radius: 999px; padding: 4px 12px; white-space: nowrap; }
+      .icon-btn { background: rgba(255,255,255,.12); color: #fff; border: 0; border-radius: 50%;
+        width: 40px; height: 40px; font-size: 1.15rem; cursor: pointer; flex: 0 0 auto;
+        display: inline-flex; align-items: center; justify-content: center; }
+      .icon-btn:hover { background: rgba(255,255,255,.25); }
+      .viewer-hint { text-align: center; color: #ffd166; font-size: .85rem; font-weight: 600;
+        padding: 6px 14px 0; }
+      .viewer-imgs { display: flex; flex-direction: column; gap: 14px; padding: 6px 12px 4px; }
+      .viewer-imgs img { width: 100%; height: auto; display: block; border-radius: 6px; }
+      .viewer-imgs blockquote.instagram-media { margin: 0 auto; max-width: 540px; width: 100%; }
+      .viewer-imgs iframe { width: 100%; border: 0; border-radius: 6px; background: #fff; }
+      .viewer-imgs .nocover-big { border: 1px dashed rgba(255,255,255,.4); border-radius: 10px;
+        padding: 48px 20px; text-align: center; color: #e4e4e7; }
+      .viewer-imgs .nocover-big .nc-kind { font-family: "Cairo", sans-serif; font-weight: 800; font-size: 1.4rem; }
+      .viewer-info { padding: 12px 18px 6px; }
+      .viewer-info h3 { margin: 0 0 4px; font-size: 1rem; }
+      .viewer-info p { margin: 0; color: #c9ccd1; font-size: .85rem; }
+      .viewer-info .orig { display: inline-flex; align-items: center; min-height: 36px; margin-top: 10px;
+        padding: 6px 16px; border-radius: 999px; background: #fff; color: #111;
+        font-weight: 700; text-decoration: none; font-size: .88rem; }
+      .viewer-nav { display: flex; justify-content: space-between; gap: 12px;
+        padding: 14px 18px calc(16px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
+      .nav-btn { background: rgba(255,255,255,.12); color: #fff; border: 0; border-radius: 10px;
+        min-height: 44px; padding: 10px 18px; font-size: .95rem; font-weight: 700; cursor: pointer;
+        font-family: "Cairo", sans-serif; }
+      .nav-btn:hover { background: rgba(255,255,255,.25); }
+      .nav-btn[disabled] { opacity: .3; cursor: default; }
+      @media (max-width: 560px) {
+        .profile-top { gap: 18px; }
+        .avatar-ring { width: 76px; height: 76px; }
+        .stats { gap: 20px; }
+        .username { font-size: 1.05rem; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="profile">
+        <div class="profile-top">
+          <div class="avatar-ring" aria-hidden="true">
+            <div class="avatar"><img src="assets/profile.jpg" alt="صورة أحمد عطية" /></div>
+          </div>
+          <div class="profile-main">
+            <p class="username">ahmed_atiaatia</p>
+            <p class="fullname">Ahmed Atia — مصمم شعارات وهويات بصرية</p>
+            <ul class="stats">
+              <li><span class="stat-num">88</span><span class="stat-label">منشور</span></li>
+              <li><span class="stat-num">5,088</span><span class="stat-label">متابِع</span></li>
+              <li><span class="stat-num">1,602</span><span class="stat-label">يُتابَع</span></li>
+            </ul>
+          </div>
+        </div>
+        <p class="bio">أعمل في تصميم الشعارات والهويات البصرية 🌀 اقدم لك المعلومة بطريقة سهلة ومختصره 🔹 ملفات مجانيه هتساعدك 👇</p>
+        <a class="bio-link" href="https://zaap.bio/Ahmed-Eltatawi" target="_blank" rel="noopener">zaap.bio/Ahmed-Eltatawi</a>
+        <br />
+        <a class="follow-btn" href="https://www.instagram.com/ahmed_atiaatia/" target="_blank" rel="noopener">متابعة على إنستجرام</a>
+      </header>
+
+      <div class="section-head">
+        <h2>المنشورات</h2>
+        <p>46 منشورًا • من الأحدث إلى الأقدم</p>
+      </div>
+
+      <div class="grid" id="grid">
+        <button class="card" type="button" data-viewer="0">
+          <span class="card-img">
+            <img src="assets/post-001.jpg" alt="قد تظن إنها بلا فائدة… لكنها جعلت أحدهم مدير" loading="lazy" />
+            
+          </span>
+          <span class="card-body">
+            <span class="card-title">قد تظن إنها بلا فائدة… لكنها جعلت أحدهم مدير</span>
+            <span class="card-meta"><span>8 سبتمبر 2026</span></span>
+            <span class="card-count">عدد الصور في المنشور الأصلي: صورة واحدة</span>
+          </span>
+        </button>
+        <button class="card" type="button" data-viewer="1">
+          <span class="card-img">
+            <img src="assets/post-002.jpg" alt="SEDNAOUI — صيدناوي | تحريك شعار (الحلقة 6)" loading="lazy" />
+            <span class="badge">ريلز ▶</span>
+          </span>
+          <span class="card-body">
+            <span class="card-title">SEDNAOUI — صيدناوي | تحريك شعار (الحلقة 6)</span>
+            <span class="card-meta"><span>6 أغسطس 2026</span></span>
+            <span class="card-count">ريلز — يُشغَّل داخل المعرض</span>
+          </span>
+        </button>
+        <button class="card" type="button" data-viewer="2">
+          <span class="card-img">
+            <img src="assets/post-003.jpg" alt="First Line Academy — تحريك شعار" loading="lazy" />
+            <span class="badge">ريلز ▶</span>
+          </span>
+          <span class="card-body">
+            <span class="card-title">First Line Academy — تحريك شعار</span>
+            <span class="card-meta"><span>6 أغسطس 2026</span></span>
+            <span class="card-count">ريلز — يُشغَّل داخل المعرض</span>
+          </span>
+        </button>
+        <button class="card" type="button" data-viewer="3">
+          <span class="card-img">
+            <img src="assets/post-004.jpg" alt="ديدحان الشمال — Didhan Al-Shamal | تحريك شعار" loading="lazy" />
+            <span class="badge">ريلز ▶</span>
+          </span>
+          <span class="card-body">
+            <span class="card-title">ديدحان الشمال — Didhan Al-Shamal | تحريك شعار</span>
+            <span class="card-meta"><span>30 يوليو 2026</span></span>
+            <span class="card-count">ريلز — يُشغَّل داخل المعرض</span>
+          </span>
+        </button>
+        <button class="card" type="button" data-viewer="4">
+          <span class="card-img">
+            <img src="assets/post-005.jpg" alt="سكك حديد مصر — تذكرة القطار | تحريك شعار (الحلقة 17)" loading="lazy" />
+            <span class="badge">ريلز ▶</span>
+          </span>
+          <span class="card-body">
+            <span class="card-title">سكك حديد مصر — تذكرة القطار | تحريك شعار (الحلقة 17)</span>
+            <span class="card-meta"><span>29 يوليو 2026</span></span>
+            <span class="card-count">ريلز — يُشغَّل داخل المعرض</span>
+          </span>
+        </button>
+        <button class="card" type="button" data-viewer="5">
+          <span class="card-img">
+            <img src="assets/post-006.jpg" alt="سكك حديد مصر — نبض السكة | تحريك شعار (الحلقة 17)" loading="lazy" />
+            <span class="badge">ريلز ▶</span>
+          </span>
+          <span class="card-body">
+            <span class="card-title">سكك حديد مصر — نبض السكة | تحريك شعار (الحلقة 17)</span>
+            <span class="card-meta"><span>27 يوليو 2026</span></span>
+            <span class="card-count">ريلز — يُشغَّل داخل المعرض</span>
+          </span>
+        </button>
+        <button class="card" type="button" data-viewer="6">
+          <span class="card-img">
+            <img src="assets/post-007.jpg" alt="KIRIAZI — تحريك شعار (الحلقة 04)" loading="lazy" />
+            <span class="badge">ريلز ▶</span>
+          </span>
+          <span class="card-body">
+            <span class="card-title">KIRIAZI — تحريك شعار (الحلقة 04)</span>
+            <span class="card-meta"><span>23 يوليو 2026</span></span>
+            <span class="card-count">ريلز — يُشغَّل داخل المعرض</span>
+          </span>
+        </button>
+        <button class="card" type="button" data-viewer="7">
+          <span class="card-img">
+            <img src="assets/post-008.jpg" alt="كريازي — تحريك شعار (الحلقة 04)" loading="lazy" />
+            <span class="badge">ريلز ▶</span>
+          </span>
+          <span class="card-body">
+            <span class="card-title">كريازي — تحريك شعار (الحلقة 04)</span>
+            <span class="card-meta"><span>23 يوليو 2026</span></span>
+            <span class="card-count">ريلز — يُشغَّل داخل المعرض</span>
+          </span>
+        </button>
+        <button class="card" type="button" data-viewer="8">
+          <span class="card-img">
+            <img src="assets/post-010.jpg" alt="الرشيدي الميزان — تحريك شعار (الحلقة 04)" loading="lazy" />
+            <span class="badge">ريلز ▶</span>
+          </span>
+          <span class="card-body">
+            <span class="card-title">الرشيدي الميزان — تحريك شعار (الحلقة 04)</span>
+            <span class="card-meta"><span>18 يوليو 2026</span></span>
+            <span class="card-count">ريلز — يُشغَّل داخل المعرض</span>
+          </span>
+        </button>
+        <button class="card" type="button" data-viewer="9">
+          <span class="card-img">
+            <img src="assets/post-011.jpg" alt="الرشيدي الميزان — تحريك شعار (الحلقة 04)" loading="lazy" />
+            <span class="badge">ريلز ▶</span>
+          </span>
+          <span class="card-body">
+            <span class="card-title">الرشيدي الميزان — تحريك شعار (الحلقة 04)</span>
+            <span class="card-meta"><span>18 يوليو 2026</span></span>
+            <span class="card-count">ريلز — يُشغَّل داخل المعرض</span>
+          </span>
+        </button>
+        <button class="card" type="button" data-viewer="10">
+          <span class="card-img">
+            <img src="assets/post-012.jpg" alt="جهينة Juhayna — تحريك شعار (الحلقة 03)" loading="lazy" />
+            <span class="badge">ريلز ▶</span>
+          </span>
+          <span class="card-body">
+            <span class="card-title">جهينة Juhayna — تحريك شعار (الحلقة 03)</span>
+            <span class="card-meta"><span>17 يوليو 2026</span></span>
+            <span class="card-count">ريلز — يُشغَّل داخل المعرض</span>
+          </span>
+        </button>
+        <button class="card" type="button" data-viewer="11">
+          <span class="card-img">
+            <img src="assets/post-013.jpg" alt="جهينة Juhayna — تحريك شعار (الحلقة 03)" loading="lazy" />
+            <span class="badge">ريلز ▶</span>
+          </span>
+          <span class="card-body">
+            <span class="card-title">جهينة Juhayna — تحريك شعار (الحلقة 03)</span>
+            <span class="card-meta"><span>17 يوليو 2026</span></span>
+            <span class="card-count">ريلز — يُشغَّل داخل المعرض</span>
+          </span>
+        </button>
+        <button class="card" type="button" data-viewer="12">
+          <span class="card-img">
+            <img src="assets/post-014.jpg" alt="عمر أفندي — تحريك شعار (الحلقة 02)" loading="lazy" />
+            <span class="badge">ريلز ▶</span>
+          </span>
+          <span class="card-body">
+            <span class="card-title">عمر أفندي — تحريك شعار (الحلقة 02)</span>
+            <span class="card-meta"><span>16 يوليو 2026</span></span>
+            <span class="card-count">ريلز — يُشغَّل داخل المعرض</span>
+          </span>
+        </button>
+        <button class="card" type="button" data-viewer="13">
+          <span class="card-img">
+            <img src="assets/post-015.jpg" alt="عمر أفندي — جولة في المتجر وتحريك الشعار (الحلقة 02)" loading="lazy" />
+            <span class="badge">ريلز ▶</span>
+          </span>
+          <span class="card-body">
+            <span class="card-title">عمر أفندي — جولة في المتجر وتحريك الشعار (الحلقة 02)</span>
+            <span class="card-meta"><span>16 يوليو 2026</span></span>
+            <span class="card-count">ريلز — يُشغَّل داخل المعرض</span>
+          </span>
+        </button>
+        <button class="card" type="button" data-viewer="14">
+          <span class="card-img">
+            <img src="assets/post-018.jpg" alt="سلسلة تحريك اللوجوهات — الحلقة 01" loading="lazy" />
+            <span class="badge">ريلز ▶</span>
+          </span>
+          <span class="card-body">
+            <span class="card-title">سلسلة تحريك اللوجوهات — الحلقة 01</span>
+            <span class="card-meta"><span>15 يوليو 2026</span></span>
+            <span class="card-count">ريلز — يُشغَّل داخل المعرض</span>
+          </span>
+        </button>
+        <button class="card" type="button" data-viewer="15">
+          <span class="card-img">
+            <img src="assets/post-019.jpg" alt="Ceramica Cleopatra Group (CCG) — تحريك شعار (الحلقة 01)" loading="lazy" />
+            <span class="badge">ريلز ▶</span>
+          </span>
+          <span class="card-body">
+            <span class="card-title">Ceramica Cleopatra Group (CCG) — تحريك شعار (الحلقة 01)</span>
+            <span class="card-meta"><span>15 يوليو 2026</span></span>
+            <span class="card-count">ريلز — يُشغَّل داخل المعرض</span>
+          </span>
+        </button>
+        <button class="card" type="button" data-viewer="16">
+          <span class="card-img">
+            <img src="assets/post-022.jpg" alt="صورة — 5 يوليو 2026" loading="lazy" />
+            
+          </span>
+          <span class="card-body">
+            <span class="card-title">صورة — 5 يوليو 2026</span>
+            <span class="card-meta"><span>5 يوليو 2026</span></span>
+            <span class="card-count">عدد الصور في المنشور الأصلي: صورة واحدة</span>
+          </span>
+        </button>
+        <button class="card" type="button" data-viewer="17">
+          <span class="card-img">
+            <img src="assets/post-023.jpg" alt="كأس العالم 2026 — فن بالذكاء الاصطناعي" loading="lazy" />
+            <span class="badge">كاروسيل • 5 صورة</span>
+          </span>
+          <span class="card-body">
+            <span class="card-title">كأس العالم 2026 — فن بالذكاء الاصطناعي</span>
+            <span class="card-meta"><span>28 يونيو 2026</span></span>
+            <span class="card-count">عدد الصور في المنشور الأصلي: 5 صور</span>
+          </span>
+        </button>
+        <button class="card" type="button" data-viewer="18">
+          <span class="card-img">
+            <img src="assets/post-024.jpg" alt="محمد صلاح — كأس العالم 2026" loading="lazy" />
+            <span class="badge">كاروسيل • 3 صورة</span>
+          </span>
+          <span class="card-body">
+            <span class="card-title">محمد صلاح — كأس العالم 2026</span>
+            <span class="card-meta"><span>26 يونيو 2026</span></span>
+            <span class="card-count">عدد الصور في المنشور الأصلي: 3 صور</span>
+          </span>
+        </button>
+        <button class="card" type="button" data-viewer="19">
+          <span class="card-img">
+            <img src="assets/new26/post-025-01.jpg" alt="Elye Wahi — Côte d'Ivoire — FIFA World Cup 2026" loading="lazy" />
+            <span class="badge">كاروسيل • 6 صورة</span>
+          </span>
+          <span class="card-body">
+            <span class="card-title">Elye Wahi — Côte d'Ivoire — FIFA World Cup 2026</span>
+            <span class="card-meta"><span>20 يونيو 2026</span></span>
+            <span class="card-count">عدد الصور في المنشور الأصلي: 6 صور</span>
+          </span>
+        </button>
+
+        <button class="card" type="button" data-viewer="20">
+          <span class="card-img">
+            <img src="assets/new26/post-026-01.jpg" alt="إمام عاشور — كأس العالم 2026" loading="lazy" />
+            <span class="badge">كاروسيل • 4 صورة</span>
+          </span>
+          <span class="card-body">
+            <span class="card-title">إمام عاشور — كأس العالم 2026</span>
+            <span class="card-meta"><span>19 يونيو 2026</span></span>
+            <span class="card-count">عدد الصور في المنشور الأصلي: 4 صور</span>
+          </span>
+        </button>
+        <button class="card" type="button" data-viewer="21">
+          <span class="card-img">
+            <img src="assets/new26/post-027-01.jpg" alt="محمد هاني — كأس العالم 2026" loading="lazy" />
+            
+          </span>
+          <span class="card-body">
+            <span class="card-title">محمد هاني — كأس العالم 2026</span>
+            <span class="card-meta"><span>16 يونيو 2026</span></span>
+            <span class="card-count">عدد الصور في المنشور الأصلي: صورة واحدة</span>
+          </span>
+        </button>
+        <button class="card" type="button" data-viewer="22">
+          <span class="card-img">
+            <img src="assets/new26/post-028-01.jpg" alt="فرانك كيسييه — كأس العالم 2026" loading="lazy" />
+            <span class="badge">كاروسيل • 2 صورة</span>
+          </span>
+          <span class="card-body">
+            <span class="card-title">فرانك كيسييه — كأس العالم 2026</span>
+            <span class="card-meta"><span>15 يونيو 2026</span></span>
+            <span class="card-count">عدد الصور في المنشور الأصلي: صورتان</span>
+          </span>
+        </button>
+        <button class="card" type="button" data-viewer="23">
+          <span class="card-img">
+            <img src="assets/new26/post-029-01.jpg" alt="Noor Farms — مسحوق أعشاب القولون العصبي" loading="lazy" />
+            <span class="badge">كاروسيل • 6 صورة</span>
+          </span>
+          <span class="card-body">
+            <span class="card-title">Noor Farms — مسحوق أعشاب القولون العصبي</span>
+            <span class="card-meta"><span>7 أكتوبر 2025</span></span>
+            <span class="card-count">عدد الصور في المنشور الأصلي: 6 صور</span>
+          </span>
+        </button>
+        <button class="card" type="button" data-viewer="24">
+          <span class="card-img">
+            <img src="assets/new26/post-030-01.jpg" alt="حرب 6 أكتوبر 1973 — الجندي المصري" loading="lazy" />
+            <span class="badge">كاروسيل • 4 صورة</span>
+          </span>
+          <span class="card-body">
+            <span class="card-title">حرب 6 أكتوبر 1973 — الجندي المصري</span>
+            <span class="card-meta"><span>6 أكتوبر 2025</span></span>
+            <span class="card-count">عدد الصور في المنشور الأصلي: 4 صور</span>
+          </span>
+        </button>
+        <button class="card" type="button" data-viewer="25">
+          <span class="card-img">
+            <img src="assets/new26/post-031-01.jpg" alt="CHALLENGE LOGO 2025 — مفاهيم شعارات" loading="lazy" />
+            <span class="badge">كاروسيل • 10 صورة</span>
+          </span>
+          <span class="card-body">
+            <span class="card-title">CHALLENGE LOGO 2025 — مفاهيم شعارات</span>
+            <span class="card-meta"><span>27 سبتمبر 2025</span></span>
+            <span class="card-count">عدد الصور في المنشور الأصلي: 10 صور</span>
+          </span>
+        </button>
+        <button class="card" type="button" data-viewer="26">
+          <span class="card-img">
+            <span class="nocover"><span class="nc-kind">ريلز ▶</span><span class="nc-note">يُشغَّل داخل المعرض</span></span>
+            
+          </span>
+          <span class="card-body">
+            <span class="card-title">بدلة GORE-TEX الصفراء — ريلز</span>
+            <span class="card-meta"><span>14 سبتمبر 2025</span></span>
+            <span class="card-count">ريلز — يُشغَّل داخل المعرض</span>
+          </span>
+        </button>
+        <button class="card" type="button" data-viewer="27">
+          <span class="card-img">
+            <img src="assets/new26/post-033-01.jpg" alt="صورك الشخصية من أكثر من زاوية تصوير — منظور التصوير بالذكاء الاصطناعي" loading="lazy" />
+            <span class="badge">كاروسيل • 10 صورة</span>
+          </span>
+          <span class="card-body">
+            <span class="card-title">صورك الشخصية من أكثر من زاوية تصوير — منظور التصوير بالذكاء الاصطناعي</span>
+            <span class="card-meta"><span>17 أغسطس 2025</span></span>
+            <span class="card-count">عدد الصور في المنشور الأصلي: 10 صور</span>
+          </span>
+        </button>
+        <button class="card" type="button" data-viewer="28">
+          <span class="card-img">
+            <img src="assets/new26/post-034-01.jpg" alt="22CAFE — Day05 من تحدي لوجو يوليو" loading="lazy" />
+            <span class="badge">كاروسيل • 7 صورة</span>
+          </span>
+          <span class="card-body">
+            <span class="card-title">22CAFE — Day05 من تحدي لوجو يوليو</span>
+            <span class="card-meta"><span>8 يوليو 2025</span></span>
+            <span class="card-count">عدد الصور في المنشور الأصلي: 7 صور</span>
+          </span>
+        </button>
+        <button class="card" type="button" data-viewer="29">
+          <span class="card-img">
+            <img src="assets/new26/post-035-01.jpg" alt="KHUBZA — مخبوزات لبنانية فاخرة | هوية بصرية" loading="lazy" />
+            <span class="badge">كاروسيل • 10 صورة</span>
+          </span>
+          <span class="card-body">
+            <span class="card-title">KHUBZA — مخبوزات لبنانية فاخرة | هوية بصرية</span>
+            <span class="card-meta"><span>7 يوليو 2025</span></span>
+            <span class="card-count">عدد الصور في المنشور الأصلي: 10 صور</span>
+          </span>
+        </button>
+        <button class="card" type="button" data-viewer="30">
+          <span class="card-img">
+            <img src="assets/new26/post-036-01.jpg" alt="CAAS — كأس | مقهى | Day01 من تحدي لوجو يوليو" loading="lazy" />
+            <span class="badge">كاروسيل • 5 صورة</span>
+          </span>
+          <span class="card-body">
+            <span class="card-title">CAAS — كأس | مقهى | Day01 من تحدي لوجو يوليو</span>
+            <span class="card-meta"><span>2 يوليو 2025</span></span>
+            <span class="card-count">عدد الصور في المنشور الأصلي: 5 صور</span>
+          </span>
+        </button>
+        <button class="card" type="button" data-viewer="31">
+          <span class="card-img">
+            <img src="assets/new26/post-037-01.jpg" alt="تجربة محاكاة صورة بالذكاء الاصطناعي — الأصلية والمشابهة" loading="lazy" />
+            <span class="badge">كاروسيل • 3 صورة</span>
+          </span>
+          <span class="card-body">
+            <span class="card-title">تجربة محاكاة صورة بالذكاء الاصطناعي — الأصلية والمشابهة</span>
+            <span class="card-meta"><span>30 يونيو 2025</span></span>
+            <span class="card-count">عدد الصور في المنشور الأصلي: 3 صور</span>
+          </span>
+        </button>
+        <button class="card" type="button" data-viewer="32">
+          <span class="card-img">
+            <img src="assets/new26/post-038-01.jpg" alt="توليد صورة شخصية بالذكاء الاصطناعي — الجزء الأول" loading="lazy" />
+            <span class="badge">كاروسيل • 3 صورة</span>
+          </span>
+          <span class="card-body">
+            <span class="card-title">توليد صورة شخصية بالذكاء الاصطناعي — الجزء الأول</span>
+            <span class="card-meta"><span>23 يونيو 2025</span></span>
+            <span class="card-count">عدد الصور في المنشور الأصلي: 3 صور</span>
+          </span>
+        </button>
+        <button class="card" type="button" data-viewer="33">
+          <span class="card-img">
+            <img src="assets/new26/post-039-01.jpg" alt="اختياراتك اليوم تؤثر على صحتك غدًا — تصميم مرفوض لوزارة الصحة" loading="lazy" />
+            <span class="badge">كاروسيل • 7 صورة</span>
+          </span>
+          <span class="card-body">
+            <span class="card-title">اختياراتك اليوم تؤثر على صحتك غدًا — تصميم مرفوض لوزارة الصحة</span>
+            <span class="card-meta"><span>17 يونيو 2025</span></span>
+            <span class="card-count">عدد الصور في المنشور الأصلي: 7 صور</span>
+          </span>
+        </button>
+        <button class="card" type="button" data-viewer="34">
+          <span class="card-img">
+            <img src="assets/new26/post-040-01.jpg" alt="عيد الأضحى في المستقبل — تصور رقمي | Creative Sprint" loading="lazy" />
+            <span class="badge">كاروسيل • 6 صورة</span>
+          </span>
+          <span class="card-body">
+            <span class="card-title">عيد الأضحى في المستقبل — تصور رقمي | Creative Sprint</span>
+            <span class="card-meta"><span>29 مايو 2025</span></span>
+            <span class="card-count">عدد الصور في المنشور الأصلي: 6 صور</span>
+          </span>
+        </button>
+        <button class="card" type="button" data-viewer="35">
+          <span class="card-img">
+            <img src="assets/new26/post-041-01.jpg" alt="البانر ال١١ أو ال١٥ اللي نوّر المعادي" loading="lazy" />
+            
+          </span>
+          <span class="card-body">
+            <span class="card-title">البانر ال١١ أو ال١٥ اللي نوّر المعادي</span>
+            <span class="card-meta"><span>21 مايو 2025</span></span>
+            <span class="card-count">عدد الصور في المنشور الأصلي: صورة واحدة</span>
+          </span>
+        </button>
+        <button class="card" type="button" data-viewer="36">
+          <span class="card-img">
+            <img src="assets/new26/post-042-01.jpg" alt="تجربة الاسم بخط عربي — مخطوطة Freepik" loading="lazy" />
+            <span class="badge">كاروسيل • 4 صورة</span>
+          </span>
+          <span class="card-body">
+            <span class="card-title">تجربة الاسم بخط عربي — مخطوطة Freepik</span>
+            <span class="card-meta"><span>13 مايو 2025</span></span>
+            <span class="card-count">عدد الصور في المنشور الأصلي: 4 صور</span>
+          </span>
+        </button>
+        <button class="card" type="button" data-viewer="37">
+          <span class="card-img">
+            <img src="assets/new26/post-043-01.jpg" alt="الذكرى 69 لاستقلال السودان" loading="lazy" />
+            <span class="badge">كاروسيل • 4 صورة</span>
+          </span>
+          <span class="card-body">
+            <span class="card-title">الذكرى 69 لاستقلال السودان</span>
+            <span class="card-meta"><span>5 يناير 2025</span></span>
+            <span class="card-count">عدد الصور في المنشور الأصلي: 4 صور</span>
+          </span>
+        </button>
+        <button class="card" type="button" data-viewer="38">
+          <span class="card-img">
+            <img src="assets/new26/post-044-01.jpg" alt="شعار إدارة التوريدات — خيارات الأيقونات (النسخة العربية)" loading="lazy" />
+            <span class="badge">كاروسيل • 2 صورة</span>
+          </span>
+          <span class="card-body">
+            <span class="card-title">شعار إدارة التوريدات — خيارات الأيقونات (النسخة العربية)</span>
+            <span class="card-meta"><span>26 يوليو 2024</span></span>
+            <span class="card-count">عدد الصور في المنشور الأصلي: صورتان</span>
+          </span>
+        </button>
+        <button class="card" type="button" data-viewer="39">
+          <span class="card-img">
+            <img src="assets/new26/post-045-01.jpg" alt="Art vs Artist 2023" loading="lazy" />
+            <span class="badge">كاروسيل • 2 صورة</span>
+          </span>
+          <span class="card-body">
+            <span class="card-title">Art vs Artist 2023</span>
+            <span class="card-meta"><span>28 ديسمبر 2023</span></span>
+            <span class="card-count">عدد الصور في المنشور الأصلي: صورتان</span>
+          </span>
+        </button>
+        <button class="card" type="button" data-viewer="40">
+          <span class="card-img">
+            <img src="assets/new26/post-046-01.jpg" alt="فن الخط العربي" loading="lazy" />
+            <span class="badge">كاروسيل • 4 صورة</span>
+          </span>
+          <span class="card-body">
+            <span class="card-title">فن الخط العربي</span>
+            <span class="card-meta"><span>31 أغسطس 2023</span></span>
+            <span class="card-count">عدد الصور في المنشور الأصلي: 4 صور</span>
+          </span>
+        </button>
+        <button class="card" type="button" data-viewer="41">
+          <span class="card-img">
+            <img src="assets/new26/post-047-01.jpg" alt="Visualization August — اليوم 09" loading="lazy" />
+            
+          </span>
+          <span class="card-body">
+            <span class="card-title">Visualization August — اليوم 09</span>
+            <span class="card-meta"><span>30 أغسطس 2023</span></span>
+            <span class="card-count">عدد الصور في المنشور الأصلي: صورة واحدة</span>
+          </span>
+        </button>
+        <button class="card" type="button" data-viewer="42">
+          <span class="card-img">
+            <img src="assets/new26/post-048-01.jpg" alt="Brown House — شعار ملجأ كلاب" loading="lazy" />
+            <span class="badge">كاروسيل • 3 صورة</span>
+          </span>
+          <span class="card-body">
+            <span class="card-title">Brown House — شعار ملجأ كلاب</span>
+            <span class="card-meta"><span>4 يوليو 2023</span></span>
+            <span class="card-count">عدد الصور في المنشور الأصلي: 3 صور</span>
+          </span>
+        </button>
+        <button class="card" type="button" data-viewer="43">
+          <span class="card-img">
+            <img src="assets/new26/post-049-01.jpg" alt="LogoMarch — مشاركات في تحدي لوجو مارس" loading="lazy" />
+            <span class="badge">كاروسيل • 8 صورة</span>
+          </span>
+          <span class="card-body">
+            <span class="card-title">LogoMarch — مشاركات في تحدي لوجو مارس</span>
+            <span class="card-meta"><span>16 مايو 2023</span></span>
+            <span class="card-count">عدد الصور في المنشور الأصلي: 8 صور</span>
+          </span>
+        </button>
+        <button class="card" type="button" data-viewer="44">
+          <span class="card-img">
+            <img src="assets/new26/post-050-01.jpg" alt="أفضل 3 مواقع مجانية للصور الشخصية والتجارية — الجزء الثاني" loading="lazy" />
+            <span class="badge">كاروسيل • 6 صورة</span>
+          </span>
+          <span class="card-body">
+            <span class="card-title">أفضل 3 مواقع مجانية للصور الشخصية والتجارية — الجزء الثاني</span>
+            <span class="card-meta"><span>6 فبراير 2023</span></span>
+            <span class="card-count">عدد الصور في المنشور الأصلي: 6 صور</span>
+          </span>
+        </button>
+        <button class="card" type="button" data-viewer="45">
+          <span class="card-img">
+            <img src="assets/united/01.webp" alt="UNITED — هوية بصرية لشركة تسويق رقمي" loading="lazy" />
+            <span class="badge">كاروسيل • 11 صورة</span>
+          </span>
+          <span class="card-body">
+            <span class="card-title">UNITED — هوية بصرية لشركة تسويق رقمي</span>
+            <span class="card-meta"><span>25 نوفمبر 2022</span></span>
+            <span class="card-count">عدد الصور في المنشور الأصلي: 11 صورة</span>
+          </span>
+        </button>
+      </div>
+
+      <footer>
+        معرض يجمع أعمال <a href="https://www.instagram.com/ahmed_atiaatia/" target="_blank" rel="noopener">@ahmed_atiaatia</a> على إنستجرام — كل منشور مرتبط بأصله على إنستجرام.
+      </footer>
+    </div>
+
+    <div class="viewer" id="viewer" role="dialog" aria-modal="true" aria-label="عارض المنشور">
+      <div class="viewer-inner">
+        <div class="viewer-top">
+          <span class="v-user">@ahmed_atiaatia</span>
+          <span class="viewer-count" id="viewerCount"></span>
+          <button class="icon-btn" id="viewerClose" type="button" aria-label="إغلاق">✕</button>
+        </div>
+        <div class="viewer-hint" id="viewerHint" style="display:none"></div>
+        <div class="viewer-imgs" id="viewerImgs"></div>
+        <div class="viewer-info">
+          <h3 id="viewerTitle"></h3>
+          <p id="viewerMeta"></p>
+          <a class="orig" id="viewerOrig" href="#" target="_blank" rel="noopener">المنشور الأصلي على إنستجرام</a>
+        </div>
+        <div class="viewer-nav">
+          <button class="nav-btn" id="viewerPrev" type="button">المنشور السابق</button>
+          <button class="nav-btn" id="viewerNext" type="button">المنشور التالي</button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      var POSTS = [{"imgs": [{"src": "assets/post-001.jpg", "alt": "بوستر كوسة أخضر مكتوب عليه: قد تظن أنها بلا فائدة لكنها جعلت أحدهم مدير"}], "title": "قد تظن إنها بلا فائدة… لكنها جعلت أحدهم مدير", "meta": "عدد الصور في المنشور الأصلي: صورة واحدة • 8 سبتمبر 2026", "url": "https://www.instagram.com/p/DdBKHzijoTZ/", "kind": "photo", "kindLabel": "صورة", "code": "DdBKHzijoTZ"}, {"imgs": [{"src": "assets/post-002.jpg", "alt": "شعار SEDNAOUI — صيدناوي، تحريك شعار"}], "title": "SEDNAOUI — صيدناوي | تحريك شعار (الحلقة 6)", "meta": "ريلز — يُشغَّل داخل المعرض • 6 أغسطس 2026", "url": "https://www.instagram.com/p/DbtLFXaSB_M/", "kind": "reel", "kindLabel": "ريلز", "code": "DbtLFXaSB_M"}, {"imgs": [{"src": "assets/post-003.jpg", "alt": "شعار First Line Academy الخشبي، تحريك شعار"}], "title": "First Line Academy — تحريك شعار", "meta": "ريلز — يُشغَّل داخل المعرض • 6 أغسطس 2026", "url": "https://www.instagram.com/p/Dbs3_5_Sy49/", "kind": "reel", "kindLabel": "ريلز", "code": "Dbs3_5_Sy49"}, {"imgs": [{"src": "assets/post-004.jpg", "alt": "ديدحان الشمال — نبتة وشعار بخط عربي"}], "title": "ديدحان الشمال — Didhan Al-Shamal | تحريك شعار", "meta": "ريلز — يُشغَّل داخل المعرض • 30 يوليو 2026", "url": "https://www.instagram.com/p/Dba_OdbSiX6/", "kind": "reel", "kindLabel": "ريلز", "code": "Dba_OdbSiX6"}, {"imgs": [{"src": "assets/post-005.jpg", "alt": "تذكرة قطار سكك حديد مصر"}], "title": "سكك حديد مصر — تذكرة القطار | تحريك شعار (الحلقة 17)", "meta": "ريلز — يُشغَّل داخل المعرض • 29 يوليو 2026", "url": "https://www.instagram.com/p/DbYuR6cyXY6/", "kind": "reel", "kindLabel": "ريلز", "code": "DbYuR6cyXY6"}, {"imgs": [{"src": "assets/post-006.jpg", "alt": "سكة حديد مضيئة — نبض السكة"}], "title": "سكك حديد مصر — نبض السكة | تحريك شعار (الحلقة 17)", "meta": "ريلز — يُشغَّل داخل المعرض • 27 يوليو 2026", "url": "https://www.instagram.com/p/DbTpUk6yGmM/", "kind": "reel", "kindLabel": "ريلز", "code": "DbTpUk6yGmM"}, {"imgs": [{"src": "assets/post-007.jpg", "alt": "KIRIAZI — شعار وسط ندف الثلج"}], "title": "KIRIAZI — تحريك شعار (الحلقة 04)", "meta": "ريلز — يُشغَّل داخل المعرض • 23 يوليو 2026", "url": "https://www.instagram.com/p/DbJR_-nyWHl/", "kind": "reel", "kindLabel": "ريلز", "code": "DbJR_-nyWHl"}, {"imgs": [{"src": "assets/post-008.jpg", "alt": "شعار أخضر بخط عربي — 1985"}], "title": "كريازي — تحريك شعار (الحلقة 04)", "meta": "ريلز — يُشغَّل داخل المعرض • 23 يوليو 2026", "url": "https://www.instagram.com/p/DbJPmbOSxyJ/", "kind": "reel", "kindLabel": "ريلز", "code": "DbJPmbOSxyJ"}, {"imgs": [{"src": "assets/post-010.jpg", "alt": "الرشيدي الميزان — شعار الميزان الذهبي"}], "title": "الرشيدي الميزان — تحريك شعار (الحلقة 04)", "meta": "ريلز — يُشغَّل داخل المعرض • 18 يوليو 2026", "url": "https://www.instagram.com/p/Da8QapmybWz/", "kind": "reel", "kindLabel": "ريلز", "code": "Da8QapmybWz"}, {"imgs": [{"src": "assets/post-011.jpg", "alt": "حلاوة الرشيدي الميزان — تحريك شعار"}], "title": "الرشيدي الميزان — تحريك شعار (الحلقة 04)", "meta": "ريلز — يُشغَّل داخل المعرض • 18 يوليو 2026", "url": "https://www.instagram.com/p/Da8N-fWyBh1/", "kind": "reel", "kindLabel": "ريلز", "code": "Da8N-fWyBh1"}, {"imgs": [{"src": "assets/post-012.jpg", "alt": "جهينة Juhayna — تحريك شعار"}], "title": "جهينة Juhayna — تحريك شعار (الحلقة 03)", "meta": "ريلز — يُشغَّل داخل المعرض • 17 يوليو 2026", "url": "https://www.instagram.com/p/Da5oo4BujT7/", "kind": "reel", "kindLabel": "ريلز", "code": "Da5oo4BujT7"}, {"imgs": [{"src": "assets/post-013.jpg", "alt": "جهينة Juhayna — تحريك شعار"}], "title": "جهينة Juhayna — تحريك شعار (الحلقة 03)", "meta": "ريلز — يُشغَّل داخل المعرض • 17 يوليو 2026", "url": "https://www.instagram.com/p/Da5e2O7SOYy/", "kind": "reel", "kindLabel": "ريلز", "code": "Da5e2O7SOYy"}, {"imgs": [{"src": "assets/post-014.jpg", "alt": "عمر أفندي — تحريك شعار"}], "title": "عمر أفندي — تحريك شعار (الحلقة 02)", "meta": "ريلز — يُشغَّل داخل المعرض • 16 يوليو 2026", "url": "https://www.instagram.com/p/Da3ImA1y3W0/", "kind": "reel", "kindLabel": "ريلز", "code": "Da3ImA1y3W0"}, {"imgs": [{"src": "assets/post-015.jpg", "alt": "عمر أفندي — جولة في المتجر وتحريك الشعار"}], "title": "عمر أفندي — جولة في المتجر وتحريك الشعار (الحلقة 02)", "meta": "ريلز — يُشغَّل داخل المعرض • 16 يوليو 2026", "url": "https://www.instagram.com/p/Da28EjqSKXO/", "kind": "reel", "kindLabel": "ريلز", "code": "Da28EjqSKXO"}, {"imgs": [{"src": "assets/post-018.jpg", "alt": "سلسلة تحريك اللوجوهات — الحلقة 01"}], "title": "سلسلة تحريك اللوجوهات — الحلقة 01", "meta": "ريلز — يُشغَّل داخل المعرض • 15 يوليو 2026", "url": "https://www.instagram.com/p/Da0ZtPCSM9O/", "kind": "reel", "kindLabel": "ريلز", "code": "Da0ZtPCSM9O"}, {"imgs": [{"src": "assets/post-019.jpg", "alt": "Ceramica Cleopatra Group — تحريك شعار"}], "title": "Ceramica Cleopatra Group (CCG) — تحريك شعار (الحلقة 01)", "meta": "ريلز — يُشغَّل داخل المعرض • 15 يوليو 2026", "url": "https://www.instagram.com/p/Da0Ylljya_f/", "kind": "reel", "kindLabel": "ريلز", "code": "Da0Ylljya_f"}, {"imgs": [{"src": "assets/post-022.jpg", "alt": "صورة — 5 يوليو 2026"}], "title": "صورة — 5 يوليو 2026", "meta": "عدد الصور في المنشور الأصلي: صورة واحدة • 5 يوليو 2026", "url": "https://www.instagram.com/p/Daa2OXZjmt3/", "kind": "photo", "kindLabel": "صورة", "code": "Daa2OXZjmt3"}, {"imgs": [{"src": "assets/carousel23/01.jpg", "alt": "كأس العالم 2026 — فن بالذكاء الاصطناعي — صورة 1 من 5"}, {"src": "assets/carousel23/02.jpg", "alt": "كأس العالم 2026 — فن بالذكاء الاصطناعي — صورة 2 من 5"}, {"src": "assets/carousel23/03.jpg", "alt": "كأس العالم 2026 — فن بالذكاء الاصطناعي — صورة 3 من 5"}, {"src": "assets/carousel23/04.jpg", "alt": "كأس العالم 2026 — فن بالذكاء الاصطناعي — صورة 4 من 5"}, {"src": "assets/carousel23/05.jpg", "alt": "كأس العالم 2026 — فن بالذكاء الاصطناعي — صورة 5 من 5"}], "title": "كأس العالم 2026 — فن بالذكاء الاصطناعي", "meta": "عدد الصور في المنشور الأصلي: 5 صور • 28 يونيو 2026", "url": "https://www.instagram.com/p/DaI0PUdDkcM/", "kind": "carousel", "kindLabel": "كاروسيل", "code": "DaI0PUdDkcM"}, {"imgs": [{"src": "assets/carousel24/01.jpg", "alt": "محمد صلاح — كأس العالم 2026 — صورة 1 من 3"}, {"src": "assets/carousel24/02.jpg", "alt": "محمد صلاح — كأس العالم 2026 — صورة 2 من 3"}, {"src": "assets/carousel24/03.jpg", "alt": "محمد صلاح — كأس العالم 2026 — صورة 3 من 3"}], "title": "محمد صلاح — كأس العالم 2026", "meta": "عدد الصور في المنشور الأصلي: 3 صور • 26 يونيو 2026", "url": "https://www.instagram.com/p/DaDwF4MDiIG/", "kind": "carousel", "kindLabel": "كاروسيل", "code": "DaDwF4MDiIG"}, {"imgs": [{"src": "assets/new26/post-025-01.jpg", "alt": "Elye Wahi — Côte d'Ivoire — FIFA World Cup 2026 — صورة 1 من 6"}, {"src": "assets/new26/post-025-02.jpg", "alt": "Elye Wahi — Côte d'Ivoire — FIFA World Cup 2026 — صورة 2 من 6"}, {"src": "assets/new26/post-025-03.jpg", "alt": "Elye Wahi — Côte d'Ivoire — FIFA World Cup 2026 — صورة 3 من 6"}, {"src": "assets/new26/post-025-04.jpg", "alt": "Elye Wahi — Côte d'Ivoire — FIFA World Cup 2026 — صورة 4 من 6"}, {"src": "assets/new26/post-025-05.jpg", "alt": "Elye Wahi — Côte d'Ivoire — FIFA World Cup 2026 — صورة 5 من 6"}, {"src": "assets/new26/post-025-06.jpg", "alt": "Elye Wahi — Côte d'Ivoire — FIFA World Cup 2026 — صورة 6 من 6"}], "title": "Elye Wahi — Côte d'Ivoire — FIFA World Cup 2026", "meta": "عدد الصور في المنشور الأصلي: 6 صور • 20 يونيو 2026", "url": "https://www.instagram.com/p/DZyyVkliB3G/", "kind": "carousel", "kindLabel": "كاروسيل", "code": "DZyyVkliB3G"}, {"imgs": [{"src": "assets/new26/post-026-01.jpg", "alt": "إمام عاشور — كأس العالم 2026 — صورة 1 من 4"}, {"src": "assets/new26/post-026-02.jpg", "alt": "إمام عاشور — كأس العالم 2026 — صورة 2 من 4"}, {"src": "assets/new26/post-026-03.jpg", "alt": "إمام عاشور — كأس العالم 2026 — صورة 3 من 4"}, {"src": "assets/new26/post-026-04.jpg", "alt": "إمام عاشور — كأس العالم 2026 — صورة 4 من 4"}], "title": "إمام عاشور — كأس العالم 2026", "meta": "عدد الصور في المنشور الأصلي: 4 صور • 19 يونيو 2026", "url": "https://www.instagram.com/p/DZxkPv3CCUt/", "kind": "carousel", "kindLabel": "كاروسيل", "code": "DZxkPv3CCUt"}, {"imgs": [{"src": "assets/new26/post-027-01.jpg", "alt": "محمد هاني — كأس العالم 2026"}], "title": "محمد هاني — كأس العالم 2026", "meta": "عدد الصور في المنشور الأصلي: صورة واحدة • 16 يونيو 2026", "url": "https://www.instagram.com/p/DZqBjZ0uvcS/", "kind": "photo", "kindLabel": "صورة", "code": "DZqBjZ0uvcS"}, {"imgs": [{"src": "assets/new26/post-028-01.jpg", "alt": "فرانك كيسييه — كأس العالم 2026 — صورة 1 من 2"}, {"src": "assets/new26/post-028-02.jpg", "alt": "فرانك كيسييه — كأس العالم 2026 — صورة 2 من 2"}], "title": "فرانك كيسييه — كأس العالم 2026", "meta": "عدد الصور في المنشور الأصلي: صورتان • 15 يونيو 2026", "url": "https://www.instagram.com/p/DZnQFjBiBBi/", "kind": "carousel", "kindLabel": "كاروسيل", "code": "DZnQFjBiBBi"}, {"imgs": [{"src": "assets/new26/post-029-01.jpg", "alt": "Noor Farms — مسحوق أعشاب القولون العصبي — صورة 1 من 6"}, {"src": "assets/new26/post-029-02.jpg", "alt": "Noor Farms — مسحوق أعشاب القولون العصبي — صورة 2 من 6"}, {"src": "assets/new26/post-029-03.jpg", "alt": "Noor Farms — مسحوق أعشاب القولون العصبي — صورة 3 من 6"}, {"src": "assets/new26/post-029-04.jpg", "alt": "Noor Farms — مسحوق أعشاب القولون العصبي — صورة 4 من 6"}, {"src": "assets/new26/post-029-05.jpg", "alt": "Noor Farms — مسحوق أعشاب القولون العصبي — صورة 5 من 6"}, {"src": "assets/new26/post-029-06.jpg", "alt": "Noor Farms — مسحوق أعشاب القولون العصبي — صورة 6 من 6"}], "title": "Noor Farms — مسحوق أعشاب القولون العصبي", "meta": "عدد الصور في المنشور الأصلي: 6 صور • 7 أكتوبر 2025", "url": "https://www.instagram.com/p/DPg0FW-CBWM/", "kind": "carousel", "kindLabel": "كاروسيل", "code": "DPg0FW-CBWM"}, {"imgs": [{"src": "assets/new26/post-030-01.jpg", "alt": "حرب 6 أكتوبر 1973 — الجندي المصري — صورة 1 من 4"}, {"src": "assets/new26/post-030-02.jpg", "alt": "حرب 6 أكتوبر 1973 — الجندي المصري — صورة 2 من 4"}, {"src": "assets/new26/post-030-03.jpg", "alt": "حرب 6 أكتوبر 1973 — الجندي المصري — صورة 3 من 4"}, {"src": "assets/new26/post-030-04.jpg", "alt": "حرب 6 أكتوبر 1973 — الجندي المصري — صورة 4 من 4"}], "title": "حرب 6 أكتوبر 1973 — الجندي المصري", "meta": "عدد الصور في المنشور الأصلي: 4 صور • 6 أكتوبر 2025", "url": "https://www.instagram.com/p/DPeOyCoCDp3/", "kind": "carousel", "kindLabel": "كاروسيل", "code": "DPeOyCoCDp3"}, {"imgs": [{"src": "assets/new26/post-031-01.jpg", "alt": "CHALLENGE LOGO 2025 — مفاهيم شعارات — صورة 1 من 10"}, {"src": "assets/new26/post-031-02.jpg", "alt": "CHALLENGE LOGO 2025 — مفاهيم شعارات — صورة 2 من 10"}, {"src": "assets/new26/post-031-03.jpg", "alt": "CHALLENGE LOGO 2025 — مفاهيم شعارات — صورة 3 من 10"}, {"src": "assets/new26/post-031-04.jpg", "alt": "CHALLENGE LOGO 2025 — مفاهيم شعارات — صورة 4 من 10"}, {"src": "assets/new26/post-031-05.jpg", "alt": "CHALLENGE LOGO 2025 — مفاهيم شعارات — صورة 5 من 10"}, {"src": "assets/new26/post-031-06.jpg", "alt": "CHALLENGE LOGO 2025 — مفاهيم شعارات — صورة 6 من 10"}, {"src": "assets/new26/post-031-07.jpg", "alt": "CHALLENGE LOGO 2025 — مفاهيم شعارات — صورة 7 من 10"}, {"src": "assets/new26/post-031-08.jpg", "alt": "CHALLENGE LOGO 2025 — مفاهيم شعارات — صورة 8 من 10"}, {"src": "assets/new26/post-031-09.jpg", "alt": "CHALLENGE LOGO 2025 — مفاهيم شعارات — صورة 9 من 10"}, {"src": "assets/new26/post-031-10.jpg", "alt": "CHALLENGE LOGO 2025 — مفاهيم شعارات — صورة 10 من 10"}], "title": "CHALLENGE LOGO 2025 — مفاهيم شعارات", "meta": "عدد الصور في المنشور الأصلي: 10 صور • 27 سبتمبر 2025", "url": "https://www.instagram.com/p/DPHHRBMCJrE/", "kind": "carousel", "kindLabel": "كاروسيل", "code": "DPHHRBMCJrE"}, {"imgs": [], "title": "بدلة GORE-TEX الصفراء — ريلز", "meta": "ريلز — يُشغَّل داخل المعرض • 14 سبتمبر 2025", "url": "https://www.instagram.com/reel/DOluF-riOkT/", "kind": "reel", "kindLabel": "ريلز", "code": "DOluF-riOkT"}, {"imgs": [{"src": "assets/new26/post-033-01.jpg", "alt": "صورك الشخصية من أكثر من زاوية تصوير — منظور التصوير بالذكاء الاصطناعي — صورة 1 من 10"}, {"src": "assets/new26/post-033-02.jpg", "alt": "صورك الشخصية من أكثر من زاوية تصوير — منظور التصوير بالذكاء الاصطناعي — صورة 2 من 10"}, {"src": "assets/new26/post-033-03.jpg", "alt": "صورك الشخصية من أكثر من زاوية تصوير — منظور التصوير بالذكاء الاصطناعي — صورة 3 من 10"}, {"src": "assets/new26/post-033-04.jpg", "alt": "صورك الشخصية من أكثر من زاوية تصوير — منظور التصوير بالذكاء الاصطناعي — صورة 4 من 10"}, {"src": "assets/new26/post-033-05.jpg", "alt": "صورك الشخصية من أكثر من زاوية تصوير — منظور التصوير بالذكاء الاصطناعي — صورة 5 من 10"}, {"src": "assets/new26/post-033-06.jpg", "alt": "صورك الشخصية من أكثر من زاوية تصوير — منظور التصوير بالذكاء الاصطناعي — صورة 6 من 10"}, {"src": "assets/new26/post-033-07.jpg", "alt": "صورك الشخصية من أكثر من زاوية تصوير — منظور التصوير بالذكاء الاصطناعي — صورة 7 من 10"}, {"src": "assets/new26/post-033-08.jpg", "alt": "صورك الشخصية من أكثر من زاوية تصوير — منظور التصوير بالذكاء الاصطناعي — صورة 8 من 10"}, {"src": "assets/new26/post-033-09.jpg", "alt": "صورك الشخصية من أكثر من زاوية تصوير — منظور التصوير بالذكاء الاصطناعي — صورة 9 من 10"}, {"src": "assets/new26/post-033-10.jpg", "alt": "صورك الشخصية من أكثر من زاوية تصوير — منظور التصوير بالذكاء الاصطناعي — صورة 10 من 10"}], "title": "صورك الشخصية من أكثر من زاوية تصوير — منظور التصوير بالذكاء الاصطناعي", "meta": "عدد الصور في المنشور الأصلي: 10 صور • 17 أغسطس 2025", "url": "https://www.instagram.com/p/DNdoKG_oWaw/", "kind": "carousel", "kindLabel": "كاروسيل", "code": "DNdoKG_oWaw"}, {"imgs": [{"src": "assets/new26/post-034-01.jpg", "alt": "22CAFE — Day05 من تحدي لوجو يوليو — صورة 1 من 7"}, {"src": "assets/new26/post-034-02.jpg", "alt": "22CAFE — Day05 من تحدي لوجو يوليو — صورة 2 من 7"}, {"src": "assets/new26/post-034-03.jpg", "alt": "22CAFE — Day05 من تحدي لوجو يوليو — صورة 3 من 7"}, {"src": "assets/new26/post-034-04.jpg", "alt": "22CAFE — Day05 من تحدي لوجو يوليو — صورة 4 من 7"}, {"src": "assets/new26/post-034-05.jpg", "alt": "22CAFE — Day05 من تحدي لوجو يوليو — صورة 5 من 7"}, {"src": "assets/new26/post-034-06.jpg", "alt": "22CAFE — Day05 من تحدي لوجو يوليو — صورة 6 من 7"}, {"src": "assets/new26/post-034-07.jpg", "alt": "22CAFE — Day05 من تحدي لوجو يوليو — صورة 7 من 7"}], "title": "22CAFE — Day05 من تحدي لوجو يوليو", "meta": "عدد الصور في المنشور الأصلي: 7 صور • 8 يوليو 2025", "url": "https://www.instagram.com/p/DL2KUcjIS3v/", "kind": "carousel", "kindLabel": "كاروسيل", "code": "DL2KUcjIS3v"}, {"imgs": [{"src": "assets/new26/post-035-01.jpg", "alt": "KHUBZA — مخبوزات لبنانية فاخرة | هوية بصرية — صورة 1 من 10"}, {"src": "assets/new26/post-035-02.jpg", "alt": "KHUBZA — مخبوزات لبنانية فاخرة | هوية بصرية — صورة 2 من 10"}, {"src": "assets/new26/post-035-03.jpg", "alt": "KHUBZA — مخبوزات لبنانية فاخرة | هوية بصرية — صورة 3 من 10"}, {"src": "assets/new26/post-035-04.jpg", "alt": "KHUBZA — مخبوزات لبنانية فاخرة | هوية بصرية — صورة 4 من 10"}, {"src": "assets/new26/post-035-05.jpg", "alt": "KHUBZA — مخبوزات لبنانية فاخرة | هوية بصرية — صورة 5 من 10"}, {"src": "assets/new26/post-035-06.jpg", "alt": "KHUBZA — مخبوزات لبنانية فاخرة | هوية بصرية — صورة 6 من 10"}, {"src": "assets/new26/post-035-07.jpg", "alt": "KHUBZA — مخبوزات لبنانية فاخرة | هوية بصرية — صورة 7 من 10"}, {"src": "assets/new26/post-035-08.jpg", "alt": "KHUBZA — مخبوزات لبنانية فاخرة | هوية بصرية — صورة 8 من 10"}, {"src": "assets/new26/post-035-09.jpg", "alt": "KHUBZA — مخبوزات لبنانية فاخرة | هوية بصرية — صورة 9 من 10"}, {"src": "assets/new26/post-035-10.jpg", "alt": "KHUBZA — مخبوزات لبنانية فاخرة | هوية بصرية — صورة 10 من 10"}], "title": "KHUBZA — مخبوزات لبنانية فاخرة | هوية بصرية", "meta": "عدد الصور في المنشور الأصلي: 10 صور • 7 يوليو 2025", "url": "https://www.instagram.com/p/DLzZy1foO-k/", "kind": "carousel", "kindLabel": "كاروسيل", "code": "DLzZy1foO-k"}, {"imgs": [{"src": "assets/new26/post-036-01.jpg", "alt": "CAAS — كأس | مقهى | Day01 من تحدي لوجو يوليو — صورة 1 من 5"}, {"src": "assets/new26/post-036-02.jpg", "alt": "CAAS — كأس | مقهى | Day01 من تحدي لوجو يوليو — صورة 2 من 5"}, {"src": "assets/new26/post-036-03.jpg", "alt": "CAAS — كأس | مقهى | Day01 من تحدي لوجو يوليو — صورة 3 من 5"}, {"src": "assets/new26/post-036-04.jpg", "alt": "CAAS — كأس | مقهى | Day01 من تحدي لوجو يوليو — صورة 4 من 5"}, {"src": "assets/new26/post-036-05.jpg", "alt": "CAAS — كأس | مقهى | Day01 من تحدي لوجو يوليو — صورة 5 من 5"}], "title": "CAAS — كأس | مقهى | Day01 من تحدي لوجو يوليو", "meta": "عدد الصور في المنشور الأصلي: 5 صور • 2 يوليو 2025", "url": "https://www.instagram.com/p/DLmROhUu8rp/", "kind": "carousel", "kindLabel": "كاروسيل", "code": "DLmROhUu8rp"}, {"imgs": [{"src": "assets/new26/post-037-01.jpg", "alt": "تجربة محاكاة صورة بالذكاء الاصطناعي — الأصلية والمشابهة — صورة 1 من 3"}, {"src": "assets/new26/post-037-02.jpg", "alt": "تجربة محاكاة صورة بالذكاء الاصطناعي — الأصلية والمشابهة — صورة 2 من 3"}, {"src": "assets/new26/post-037-03.jpg", "alt": "تجربة محاكاة صورة بالذكاء الاصطناعي — الأصلية والمشابهة — صورة 3 من 3"}], "title": "تجربة محاكاة صورة بالذكاء الاصطناعي — الأصلية والمشابهة", "meta": "عدد الصور في المنشور الأصلي: 3 صور • 30 يونيو 2025", "url": "https://www.instagram.com/p/DLiYIMZoz1A/", "kind": "carousel", "kindLabel": "كاروسيل", "code": "DLiYIMZoz1A"}, {"imgs": [{"src": "assets/new26/post-038-01.jpg", "alt": "توليد صورة شخصية بالذكاء الاصطناعي — الجزء الأول — صورة 1 من 3"}, {"src": "assets/new26/post-038-02.jpg", "alt": "توليد صورة شخصية بالذكاء الاصطناعي — الجزء الأول — صورة 2 من 3"}, {"src": "assets/new26/post-038-03.jpg", "alt": "توليد صورة شخصية بالذكاء الاصطناعي — الجزء الأول — صورة 3 من 3"}], "title": "توليد صورة شخصية بالذكاء الاصطناعي — الجزء الأول", "meta": "عدد الصور في المنشور الأصلي: 3 صور • 23 يونيو 2025", "url": "https://www.instagram.com/p/DLQKHyBokMu/", "kind": "carousel", "kindLabel": "كاروسيل", "code": "DLQKHyBokMu"}, {"imgs": [{"src": "assets/new26/post-039-01.jpg", "alt": "اختياراتك اليوم تؤثر على صحتك غدًا — تصميم مرفوض لوزارة الصحة — صورة 1 من 7"}, {"src": "assets/new26/post-039-02.jpg", "alt": "اختياراتك اليوم تؤثر على صحتك غدًا — تصميم مرفوض لوزارة الصحة — صورة 2 من 7"}, {"src": "assets/new26/post-039-03.jpg", "alt": "اختياراتك اليوم تؤثر على صحتك غدًا — تصميم مرفوض لوزارة الصحة — صورة 3 من 7"}, {"src": "assets/new26/post-039-04.jpg", "alt": "اختياراتك اليوم تؤثر على صحتك غدًا — تصميم مرفوض لوزارة الصحة — صورة 4 من 7"}, {"src": "assets/new26/post-039-05.jpg", "alt": "اختياراتك اليوم تؤثر على صحتك غدًا — تصميم مرفوض لوزارة الصحة — صورة 5 من 7"}, {"src": "assets/new26/post-039-06.jpg", "alt": "اختياراتك اليوم تؤثر على صحتك غدًا — تصميم مرفوض لوزارة الصحة — صورة 6 من 7"}, {"src": "assets/new26/post-039-07.jpg", "alt": "اختياراتك اليوم تؤثر على صحتك غدًا — تصميم مرفوض لوزارة الصحة — صورة 7 من 7"}], "title": "اختياراتك اليوم تؤثر على صحتك غدًا — تصميم مرفوض لوزارة الصحة", "meta": "عدد الصور في المنشور الأصلي: 7 صور • 17 يونيو 2025", "url": "https://www.instagram.com/p/DLAL9DWIWFn/", "kind": "carousel", "kindLabel": "كاروسيل", "code": "DLAL9DWIWFn"}, {"imgs": [{"src": "assets/new26/post-040-01.jpg", "alt": "عيد الأضحى في المستقبل — تصور رقمي | Creative Sprint — صورة 1 من 6"}, {"src": "assets/new26/post-040-02.jpg", "alt": "عيد الأضحى في المستقبل — تصور رقمي | Creative Sprint — صورة 2 من 6"}, {"src": "assets/new26/post-040-03.jpg", "alt": "عيد الأضحى في المستقبل — تصور رقمي | Creative Sprint — صورة 3 من 6"}, {"src": "assets/new26/post-040-04.jpg", "alt": "عيد الأضحى في المستقبل — تصور رقمي | Creative Sprint — صورة 4 من 6"}, {"src": "assets/new26/post-040-05.jpg", "alt": "عيد الأضحى في المستقبل — تصور رقمي | Creative Sprint — صورة 5 من 6"}, {"src": "assets/new26/post-040-06.jpg", "alt": "عيد الأضحى في المستقبل — تصور رقمي | Creative Sprint — صورة 6 من 6"}], "title": "عيد الأضحى في المستقبل — تصور رقمي | Creative Sprint", "meta": "عدد الصور في المنشور الأصلي: 6 صور • 29 مايو 2025", "url": "https://www.instagram.com/p/DKPuZPvoCVJ/", "kind": "carousel", "kindLabel": "كاروسيل", "code": "DKPuZPvoCVJ"}, {"imgs": [{"src": "assets/new26/post-041-01.jpg", "alt": "البانر ال١١ أو ال١٥ اللي نوّر المعادي"}], "title": "البانر ال١١ أو ال١٥ اللي نوّر المعادي", "meta": "عدد الصور في المنشور الأصلي: صورة واحدة • 21 مايو 2025", "url": "https://www.instagram.com/p/DJ6u3DDIOUi/", "kind": "photo", "kindLabel": "صورة", "code": "DJ6u3DDIOUi"}, {"imgs": [{"src": "assets/new26/post-042-01.jpg", "alt": "تجربة الاسم بخط عربي — مخطوطة Freepik — صورة 1 من 4"}, {"src": "assets/new26/post-042-02.jpg", "alt": "تجربة الاسم بخط عربي — مخطوطة Freepik — صورة 2 من 4"}, {"src": "assets/new26/post-042-03.jpg", "alt": "تجربة الاسم بخط عربي — مخطوطة Freepik — صورة 3 من 4"}, {"src": "assets/new26/post-042-04.jpg", "alt": "تجربة الاسم بخط عربي — مخطوطة Freepik — صورة 4 من 4"}], "title": "تجربة الاسم بخط عربي — مخطوطة Freepik", "meta": "عدد الصور في المنشور الأصلي: 4 صور • 13 مايو 2025", "url": "https://www.instagram.com/p/DJmcSyRIusq/", "kind": "carousel", "kindLabel": "كاروسيل", "code": "DJmcSyRIusq"}, {"imgs": [{"src": "assets/new26/post-043-01.jpg", "alt": "الذكرى 69 لاستقلال السودان — صورة 1 من 4"}, {"src": "assets/new26/post-043-02.jpg", "alt": "الذكرى 69 لاستقلال السودان — صورة 2 من 4"}, {"src": "assets/new26/post-043-03.jpg", "alt": "الذكرى 69 لاستقلال السودان — صورة 3 من 4"}, {"src": "assets/new26/post-043-04.jpg", "alt": "الذكرى 69 لاستقلال السودان — صورة 4 من 4"}], "title": "الذكرى 69 لاستقلال السودان", "meta": "عدد الصور في المنشور الأصلي: 4 صور • 5 يناير 2025", "url": "https://www.instagram.com/p/DEbvvueOh3D/", "kind": "carousel", "kindLabel": "كاروسيل", "code": "DEbvvueOh3D"}, {"imgs": [{"src": "assets/new26/post-044-01.jpg", "alt": "شعار إدارة التوريدات — خيارات الأيقونات (النسخة العربية) — صورة 1 من 2"}, {"src": "assets/new26/post-044-02.jpg", "alt": "شعار إدارة التوريدات — خيارات الأيقونات (النسخة العربية) — صورة 2 من 2"}], "title": "شعار إدارة التوريدات — خيارات الأيقونات (النسخة العربية)", "meta": "عدد الصور في المنشور الأصلي: صورتان • 26 يوليو 2024", "url": "https://www.instagram.com/p/C95D2OIolc4/", "kind": "carousel", "kindLabel": "كاروسيل", "code": "C95D2OIolc4"}, {"imgs": [{"src": "assets/new26/post-045-01.jpg", "alt": "Art vs Artist 2023 — صورة 1 من 2"}, {"src": "assets/new26/post-045-02.jpg", "alt": "Art vs Artist 2023 — صورة 2 من 2"}], "title": "Art vs Artist 2023", "meta": "عدد الصور في المنشور الأصلي: صورتان • 28 ديسمبر 2023", "url": "https://www.instagram.com/p/C1aAYaCICmS/", "kind": "carousel", "kindLabel": "كاروسيل", "code": "C1aAYaCICmS"}, {"imgs": [{"src": "assets/new26/post-046-01.jpg", "alt": "فن الخط العربي — صورة 1 من 4"}, {"src": "assets/new26/post-046-02.jpg", "alt": "فن الخط العربي — صورة 2 من 4"}, {"src": "assets/new26/post-046-03.jpg", "alt": "فن الخط العربي — صورة 3 من 4"}, {"src": "assets/new26/post-046-04.jpg", "alt": "فن الخط العربي — صورة 4 من 4"}], "title": "فن الخط العربي", "meta": "عدد الصور في المنشور الأصلي: 4 صور • 31 أغسطس 2023", "url": "https://www.instagram.com/p/CwokAU8IFkF/", "kind": "carousel", "kindLabel": "كاروسيل", "code": "CwokAU8IFkF"}, {"imgs": [{"src": "assets/new26/post-047-01.jpg", "alt": "Visualization August — اليوم 09"}], "title": "Visualization August — اليوم 09", "meta": "عدد الصور في المنشور الأصلي: صورة واحدة • 30 أغسطس 2023", "url": "https://www.instagram.com/p/Cwk1dPIIM2H/", "kind": "photo", "kindLabel": "صورة", "code": "Cwk1dPIIM2H"}, {"imgs": [{"src": "assets/new26/post-048-01.jpg", "alt": "Brown House — شعار ملجأ كلاب — صورة 1 من 3"}, {"src": "assets/new26/post-048-02.jpg", "alt": "Brown House — شعار ملجأ كلاب — صورة 2 من 3"}, {"src": "assets/new26/post-048-03.jpg", "alt": "Brown House — شعار ملجأ كلاب — صورة 3 من 3"}], "title": "Brown House — شعار ملجأ كلاب", "meta": "عدد الصور في المنشور الأصلي: 3 صور • 4 يوليو 2023", "url": "https://www.instagram.com/p/CuS6722ozgD/", "kind": "carousel", "kindLabel": "كاروسيل", "code": "CuS6722ozgD"}, {"imgs": [{"src": "assets/new26/post-049-01.jpg", "alt": "LogoMarch — مشاركات في تحدي لوجو مارس — صورة 1 من 8"}, {"src": "assets/new26/post-049-02.jpg", "alt": "LogoMarch — مشاركات في تحدي لوجو مارس — صورة 2 من 8"}, {"src": "assets/new26/post-049-03.jpg", "alt": "LogoMarch — مشاركات في تحدي لوجو مارس — صورة 3 من 8"}, {"src": "assets/new26/post-049-04.jpg", "alt": "LogoMarch — مشاركات في تحدي لوجو مارس — صورة 4 من 8"}, {"src": "assets/new26/post-049-05.jpg", "alt": "LogoMarch — مشاركات في تحدي لوجو مارس — صورة 5 من 8"}, {"src": "assets/new26/post-049-06.jpg", "alt": "LogoMarch — مشاركات في تحدي لوجو مارس — صورة 6 من 8"}, {"src": "assets/new26/post-049-07.jpg", "alt": "LogoMarch — مشاركات في تحدي لوجو مارس — صورة 7 من 8"}, {"src": "assets/new26/post-049-08.jpg", "alt": "LogoMarch — مشاركات في تحدي لوجو مارس — صورة 8 من 8"}], "title": "LogoMarch — مشاركات في تحدي لوجو مارس", "meta": "عدد الصور في المنشور الأصلي: 8 صور • 16 مايو 2023", "url": "https://www.instagram.com/p/CsUFvedoCaK/", "kind": "carousel", "kindLabel": "كاروسيل", "code": "CsUFvedoCaK"}, {"imgs": [{"src": "assets/new26/post-050-01.jpg", "alt": "أفضل 3 مواقع مجانية للصور الشخصية والتجارية — الجزء الثاني — صورة 1 من 6"}, {"src": "assets/new26/post-050-02.jpg", "alt": "أفضل 3 مواقع مجانية للصور الشخصية والتجارية — الجزء الثاني — صورة 2 من 6"}, {"src": "assets/new26/post-050-03.jpg", "alt": "أفضل 3 مواقع مجانية للصور الشخصية والتجارية — الجزء الثاني — صورة 3 من 6"}, {"src": "assets/new26/post-050-04.jpg", "alt": "أفضل 3 مواقع مجانية للصور الشخصية والتجارية — الجزء الثاني — صورة 4 من 6"}, {"src": "assets/new26/post-050-05.jpg", "alt": "أفضل 3 مواقع مجانية للصور الشخصية والتجارية — الجزء الثاني — صورة 5 من 6"}, {"src": "assets/new26/post-050-06.jpg", "alt": "أفضل 3 مواقع مجانية للصور الشخصية والتجارية — الجزء الثاني — صورة 6 من 6"}], "title": "أفضل 3 مواقع مجانية للصور الشخصية والتجارية — الجزء الثاني", "meta": "عدد الصور في المنشور الأصلي: 6 صور • 6 فبراير 2023", "url": "https://www.instagram.com/p/CoU5ln8Kmwi/", "kind": "carousel", "kindLabel": "كاروسيل", "code": "CoU5ln8Kmwi"}, {"imgs": [{"src": "assets/united/01.webp", "alt": "الشعار الرئيسي لشركة UNITED للتسويق الرقمي"}, {"src": "assets/united/02.webp", "alt": "نسخ شعار UNITED المختلفة وأيقونات التطبيقات"}, {"src": "assets/united/03.webp", "alt": "نمط ونقشة الهوية البصرية لشركة UNITED"}, {"src": "assets/united/04.webp", "alt": "نموذج خط Bahnschrift المستخدم في هوية UNITED"}, {"src": "assets/united/05.webp", "alt": "لوحة ألوان هوية UNITED: الأحمر AD0015 والأسود 1A1A1A"}, {"src": "assets/united/06.webp", "alt": "بطاقات أعمال بهوية UNITED"}, {"src": "assets/united/07.webp", "alt": "تصميم داخلي لمكتب بهوية UNITED"}, {"src": "assets/united/08.webp", "alt": "لافتة مبنى تحمل شعار UNITED"}, {"src": "assets/united/09.webp", "alt": "كوب يحمل شعار UNITED"}, {"src": "assets/united/10.webp", "alt": "حقيبة قماش تحمل شعار UNITED"}, {"src": "assets/united/11.webp", "alt": "قبعة تحمل شعار UNITED"}], "title": "UNITED — هوية بصرية لشركة تسويق رقمي", "meta": "عدد الصور في المنشور الأصلي: 11 صورة • 25 نوفمبر 2022", "url": "https://www.instagram.com/p/ClY-yBErbz7/", "kind": "carousel", "kindLabel": "كاروسيل", "code": "ClY-yBErbz7"}];
+      var viewer = document.getElementById("viewer");
+      var vImgs = document.getElementById("viewerImgs");
+      var vTitle = document.getElementById("viewerTitle");
+      var vMeta = document.getElementById("viewerMeta");
+      var vOrig = document.getElementById("viewerOrig");
+      var vPrev = document.getElementById("viewerPrev");
+      var vNext = document.getElementById("viewerNext");
+      var vCount = document.getElementById("viewerCount");
+      var vHint = document.getElementById("viewerHint");
+      var current = 0;
+
+      function updateCount() {
+        var p = POSTS[current];
+        if (!p || p.imgs.length <= 1) { vCount.textContent = ""; return; }
+        var imgs = vImgs.querySelectorAll("img");
+        var n = p.imgs.length, idx = 1;
+        var mid = viewer.scrollTop + viewer.clientHeight / 2;
+        for (var i = 0; i < imgs.length; i++) {
+          var r = imgs[i].getBoundingClientRect();
+          var top = r.top + viewer.scrollTop;
+          if (top <= mid) idx = i + 1;
+        }
+        vCount.textContent = idx + " من " + n;
+      }
+      var embedScriptLoading = false;
+      function loadEmbedAndProcess() {
+        if (window.instgrm && window.instgrm.Embeds) { window.instgrm.Embeds.process(); return; }
+        if (embedScriptLoading) {
+          var t = setInterval(function () {
+            if (window.instgrm && window.instgrm.Embeds) { clearInterval(t); window.instgrm.Embeds.process(); }
+          }, 400);
+          return;
+        }
+        embedScriptLoading = true;
+        var s = document.createElement("script");
+        s.async = true;
+        s.src = "https://www.instagram.com/embed.js";
+        s.onload = function () { if (window.instgrm && window.instgrm.Embeds) window.instgrm.Embeds.process(); };
+        document.body.appendChild(s);
+      }
+      function show(i) {
+        current = Math.max(0, Math.min(POSTS.length - 1, i));
+        var p = POSTS[current];
+        vImgs.innerHTML = "";
+        if (p.imgs.length === 0 && p.kind !== "reel") {
+          var bq0 = document.createElement("blockquote");
+          bq0.className = "instagram-media";
+          bq0.setAttribute("data-instgrm-permalink", p.url);
+          bq0.setAttribute("data-instgrm-version", "14");
+          bq0.style.cssText = "background:#FFF;border:0;border-radius:3px;box-shadow:0 0 1px 0 rgba(0,0,0,0.5),0 1px 10px 0 rgba(0,0,0,0.15);margin:1px auto;max-width:540px;min-width:326px;padding:0;width:99.375%;";
+          var a0 = document.createElement("a");
+          a0.href = p.url;
+          a0.target = "_blank";
+          a0.textContent = "المنشور الأصلي على إنستجرام";
+          bq0.appendChild(a0);
+          vImgs.appendChild(bq0);
+          loadEmbedAndProcess();
+        } else {
+          for (var j = 0; j < p.imgs.length; j++) {
+            var im = document.createElement("img");
+            im.src = p.imgs[j].src;
+            im.alt = p.imgs[j].alt;
+            if (j > 0) im.loading = "lazy";
+            vImgs.appendChild(im);
+          }
+        }
+        if (p.kind === "reel") {
+            var bq = document.createElement("blockquote");
+            bq.className = "instagram-media";
+            bq.setAttribute("data-instgrm-permalink", "https://www.instagram.com/reel/" + p.code + "/");
+            bq.setAttribute("data-instgrm-version", "14");
+            bq.style.cssText = "background:#FFF;border:0;border-radius:3px;box-shadow:0 0 1px 0 rgba(0,0,0,0.5),0 1px 10px 0 rgba(0,0,0,0.15);margin:1px auto;max-width:540px;min-width:326px;padding:0;width:99.375%;";
+            var a = document.createElement("a");
+            a.href = "https://www.instagram.com/reel/" + p.code + "/";
+            a.target = "_blank";
+            a.textContent = "شاهد الريلز على إنستجرام";
+            bq.appendChild(a);
+            vImgs.appendChild(bq);
+            loadEmbedAndProcess();
+          }
+        vTitle.textContent = p.title;
+        vMeta.textContent = p.meta;
+        vOrig.href = p.url;
+        vOrig.textContent = p.kind === "reel" ? "شاهد الريلز على إنستجرام" : "المنشور الأصلي على إنستجرام";
+        vPrev.disabled = current === 0;
+        vNext.disabled = current === POSTS.length - 1;
+        if (p.imgs.length > 1) {
+          vHint.style.display = "block";
+          vHint.textContent = "مرّر لأسفل لعرض باقي الصور — " + p.imgs.length + " صورة";
+        } else if (p.kind === "reel") {
+          vHint.style.display = "block";
+          vHint.textContent = "الريلز يُشغَّل داخل المعرض — يحتاج اتصال بالإنترنت";
+        } else {
+          vHint.style.display = "none";
+        }
+        viewer.scrollTop = 0;
+        updateCount();
+      }
+      function openViewer(i) {
+        show(i);
+        viewer.classList.add("open");
+        document.body.style.overflow = "hidden";
+      }
+      function closeViewer() {
+        viewer.classList.remove("open");
+        document.body.style.overflow = "";
+      }
+      var cards = document.querySelectorAll("[data-viewer]");
+      for (var k = 0; k < cards.length; k++) {
+        cards[k].addEventListener("click", function () {
+          openViewer(parseInt(this.getAttribute("data-viewer"), 10));
+        });
+      }
+      document.getElementById("viewerClose").addEventListener("click", closeViewer);
+      vPrev.addEventListener("click", function () { show(current - 1); });
+      vNext.addEventListener("click", function () { show(current + 1); });
+      viewer.addEventListener("click", function (e) { if (e.target === viewer) closeViewer(); });
+      viewer.addEventListener("scroll", updateCount, { passive: true });
+      document.addEventListener("keydown", function (e) {
+        if (!viewer.classList.contains("open")) return;
+        if (e.key === "Escape") closeViewer();
+        if (e.key === "ArrowLeft") show(current + 1);
+        if (e.key === "ArrowRight") show(current - 1);
+      });
+    </script>
+  </body>
+</html>
